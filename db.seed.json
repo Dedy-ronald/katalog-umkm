@@ -1,0 +1,88 @@
+{
+    "categories": [
+        {
+            "id": 1,
+            "name": "Kuliner"
+        },
+        {
+            "id": 2,
+            "name": "Kerajinan"
+        },
+        {
+            "id": 3,
+            "name": "Fashion"
+        },
+        {
+            "id": 4,
+            "name": "Pertanian"
+        }
+    ],
+    "products": [
+        {
+            "id": 1,
+            "name": "Keripik Tempe Original",
+            "description": "Keripik tempe renyah tanpa pengawet, kemasan 250 gram.",
+            "price": 18000,
+            "stock": 120,
+            "status": "active",
+            "category_id": 1,
+            "merchant_name": "Dapur Bu Sari",
+            "created_at": "2026-01-12T08:00:00Z"
+        },
+        {
+            "id": 2,
+            "name": "Sambal Bawang Botol",
+            "description": "Sambal bawang pedas gurih, tahan 3 bulan, isi 200 gram.",
+            "price": 25000,
+            "stock": 60,
+            "status": "active",
+            "category_id": 1,
+            "merchant_name": "Dapur Bu Sari",
+            "created_at": "2026-01-12T08:10:00Z"
+        },
+        {
+            "id": 3,
+            "name": "Brownies Kukus Cokelat",
+            "description": "Brownies kukus lembut, satu loyang isi 8 potong.",
+            "price": 35000,
+            "stock": 25,
+            "status": "draft",
+            "category_id": 1,
+            "merchant_name": "Kue Mbak Rina",
+            "created_at": "2026-01-20T10:00:00Z"
+        },
+        {
+            "id": 4,
+            "name": "Tas Anyaman Pandan",
+            "description": "Tas anyaman pandan dengan lapisan kain, ukuran sedang.",
+            "price": 120000,
+            "stock": 15,
+            "status": "active",
+            "category_id": 2,
+            "merchant_name": "Anyaman Nusa",
+            "created_at": "2026-02-02T07:45:00Z"
+        },
+        {
+            "id": 5,
+            "name": "Kerudung Segi Empat Motif",
+            "description": "Kerudung voal segi empat, motif bunga.",
+            "price": 65000,
+            "stock": 0,
+            "status": "active",
+            "category_id": 3,
+            "merchant_name": "Butik Kirana",
+            "created_at": "2026-02-25T09:00:00Z"
+        },
+        {
+            "id": 6,
+            "name": "Madu Hutan Murni",
+            "description": "Madu hutan murni tanpa campuran, botol 500 ml.",
+            "price": 95000,
+            "stock": 18,
+            "status": "active",
+            "category_id": 4,
+            "merchant_name": "Tani Makmur",
+            "created_at": "2026-03-05T08:15:00Z"
+        }
+    ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "katalog-umkm",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -n web,api -c cyan,yellow \"vite\" \"json-server --watch db.json --port 3001\"",
+    "dev:web": "vite",
+    "dev:api": "json-server --watch db.json --port 3001",
+    "reset-db": "node -e \"import('node:fs').then(f => f.copyFileSync('db.seed.json', 'db.json'))\"",
+    "build": "tsc -b && vite build",
+    "lint": "oxlint",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "oxlint": "^1.94.0",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.0"
+  }
+}
