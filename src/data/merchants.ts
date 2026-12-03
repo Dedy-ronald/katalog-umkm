@@ -1,0 +1,52 @@
+import type { Merchant } from '../types/merchant';
+
+export const merchants: Merchant[] = [
+  {
+    id: 1,
+    name: 'Batik Sekar Jagad',
+    city: 'Yogyakarta',
+    tier: 'verified',
+    rating: 4.9,
+    is_open: true,
+    min_order: 50000,
+    promo_text: 'Diskon 10% min. belanja 50rb',
+  },
+  {
+    id: 2,
+    name: 'Kopi Merapi Roastery',
+    city: 'Sleman',
+    tier: 'unggulan',
+    rating: 4.7,
+    is_open: true,
+    min_order: 0,
+    promo_text: 'Gratis ongkir area DIY',
+  },
+  {
+    id: 3,
+    name: 'Bakpia Pathok Sari Rasa',
+    city: 'Bantul',
+    tier: 'reguler',
+    rating: 4.2,
+    is_open: false,
+    min_order: 25000,
+  },
+  {
+    id: 4,
+    name: 'Kerajinan Gerabah Kasongan',
+    city: 'Bantul',
+    tier: 'verified',
+    rating: 4.6,
+    is_open: true,
+    min_order: 100000,
+  },
+  {
+    id: 5,
+    name: 'Warung Gudeg Bu Tinah',
+    city: 'Yogyakarta',
+    tier: 'reguler',
+    rating: 3.8,
+    is_open: false,
+    min_order: 15000,
+    promo_text: 'Beli 2 porsi gratis es teh',
+  },
+];
