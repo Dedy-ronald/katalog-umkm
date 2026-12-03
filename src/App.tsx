@@ -1,6 +1,9 @@
 // src/App.tsx
-import ProductList from './components/ProductList'
-import { products } from './data/products'
+import ProductList from './components/ProductList';
+import { products } from './data/products';
+import { merchants } from './data/merchants';
+import { MerchantList } from './components/MerchantList';
+
 
 function App() {
   return (
@@ -12,6 +15,11 @@ function App() {
 
       {/* TODO: Render komponen ProductList dan kirimkan data products lewat props */}
       <ProductList products={products} />
+
+      <section style={{ marginTop: '3rem' }}>
+        <h2>Direktori Mitra UMKM</h2>
+        <MerchantList merchants={merchants} />
+      </section>
     </main>
   )
 }
