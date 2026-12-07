@@ -3,6 +3,7 @@ import ProductList from './components/ProductList';
 import { products } from './data/products';
 import { merchants } from './data/merchants';
 import { MerchantList } from './components/MerchantList';
+import ProductCounter from './components/ProductCounter';
 
 
 function App() {
@@ -19,6 +20,10 @@ function App() {
       <section style={{ marginTop: '3rem' }}>
         <h2>Direktori Mitra UMKM</h2>
         <MerchantList merchants={merchants} />
+      </section>
+
+      <section style={{ marginBottom: '3rem' }}>
+        <ProductCounter />
       </section>
     </main>
   )
