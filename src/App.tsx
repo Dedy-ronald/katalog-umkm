@@ -4,9 +4,13 @@ import { products } from './data/products';
 import { merchants } from './data/merchants';
 import { MerchantList } from './components/MerchantList';
 import ProductCounter from './components/ProductCounter';
+import Timer from './components/Timer';
+import UserProfile from './components/UserProfile';
+import { useState } from 'react';
 
 
 function App() {
+  const [currentUserId, setCurrentUserId] = useState(1);
   return (
     <main style={{ maxWidth: '1000px', margin: '0 auto', padding: '24px 16px' }}>
       <header>
@@ -24,6 +28,17 @@ function App() {
 
       <section style={{ marginBottom: '3rem' }}>
         <ProductCounter />
+      </section>
+
+      <section style={{ marginBottom: '3rem' }}>
+        <div>
+      <h1>Aplikasi Profil Pengguna</h1>
+      <UserProfile userId={currentUserId} />
+      <button onClick={() => setCurrentUserId(prevId => prevId + 1)}>
+        Lihat Pengguna Berikutnya
+      </button>
+    </div>
+        <Timer />
       </section>
     </main>
   )
