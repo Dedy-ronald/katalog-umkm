@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Product } from "../types/product";
 import ProductCard from "./ProductCard";
+import { API_URL } from "../config";
 
 function ProductList() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -12,7 +13,7 @@ function ProductList() {
 
     async function fetchProducts() {
       try {
-        const response = await fetch("http://localhost:3001/products");
+        const response = await fetch(`${API_URL}/products`);
         const data: Product[] = await response.json();
 
         if (!ignore) {
