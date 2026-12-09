@@ -1,24 +1,60 @@
-// src/components/ProductList.tsx
-import type { Product } from '../types/product'
-import ProductCard from './ProductCard'
+import { useEffect, useState } from "react";
+import type { Product } from "../types/product";
+import ProductCard from "./ProductCard";
 
-interface ProductListProps {
-    products: Product[]
-}
+function ProductList() {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
 
-export default function ProductList({ products }: ProductListProps) {
-    // 1. Tangani kondisi jika daftar produk kosong (Empty State)
-    if (products.length === 0) {
-        return <p className="empty-message">Belum ada produk untuk ditampilkan.</p>
+  useEffect(() => {
+    let ignore = false;
+
+    async function fetchProducts() {
+      try {
+        const response = await fetch("http://localhost:3001/products");
+        const data: Product[] = await response.json();
+
+        if (!ignore) {
+          setProducts(data);
+        }
+      } catch (error) {
+        if (!ignore) {
+          setErrorMessage("Gagal memuat data");
+        }
+      } finally {
+        if (!ignore) {
+          setIsLoading(false);
+        }
+      }
     }
 
-    // 2. Lakukan perulangan list rendering dengan .map()
+    fetchProducts();
+
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  if (isLoading) {
+    return <p>Loading...</p>;
+  }
+
+  if (products.length === 0) {
     return (
-        <div className="product-list">
-            {products.map((product) => (
-                // ATURAN PENTING: Atribut 'key' wajib ada dan harus unik!
-                <ProductCard key={product.id} product={product} />
-            ))}
-        </div>
-    )
+      <p className="empty-message">
+        {errorMessage ? errorMessage : "Belum ada produk untuk ditampilkan"}
+      </p>
+    );
+  }
+
+  return (
+    <div className="product-list">
+      {products.map((product) => (
+        <ProductCard key={product.id} product={product} />
+      ))}
+    </div>
+  );
 }
+
+export default ProductList;

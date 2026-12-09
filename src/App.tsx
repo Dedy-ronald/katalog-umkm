@@ -7,6 +7,8 @@ import ProductCounter from './components/ProductCounter';
 import Timer from './components/Timer';
 import UserProfile from './components/UserProfile';
 import { useState } from 'react';
+import WindowSizeTracker from './components/WindowSizeTracker';
+import MultiEffectComponent from './components/MultiEffectComponent';
 
 
 function App() {
@@ -19,7 +21,7 @@ function App() {
       </header>
 
       {/* TODO: Render komponen ProductList dan kirimkan data products lewat props */}
-      <ProductList products={products} />
+      <ProductList/>
 
       <section style={{ marginTop: '3rem' }}>
         <h2>Direktori Mitra UMKM</h2>
@@ -32,13 +34,19 @@ function App() {
 
       <section style={{ marginBottom: '3rem' }}>
         <div>
-      <h1>Aplikasi Profil Pengguna</h1>
-      <UserProfile userId={currentUserId} />
-      <button onClick={() => setCurrentUserId(prevId => prevId + 1)}>
-        Lihat Pengguna Berikutnya
-      </button>
-    </div>
+          <h1>Aplikasi Profil Pengguna</h1>
+          <UserProfile userId={currentUserId} />
+          <button onClick={() => setCurrentUserId(prevId => prevId + 1)}>
+            Lihat Pengguna Berikutnya
+          </button>
+        </div>
         <Timer />
+      </section>
+      <section>
+        <WindowSizeTracker />
+      </section>
+      <section>
+        <MultiEffectComponent />
       </section>
     </main>
   )
