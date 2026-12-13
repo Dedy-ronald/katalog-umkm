@@ -10,6 +10,17 @@ import WindowSizeTracker from './components/WindowSizeTracker';
 import MultiEffectComponent from './components/MultiEffectComponent';
 import ProductsPage from './pages/ProductsPage';
 import SimpleFormPreview from './components/SimpleFormPreview';
+{ /* import FetchDataComponent from './components/FetchDataComponent';
+import AxiosDataComponent from './components/AxiosDataComponent';
+import AsyncAwaitInEffect from './components/AsyncAwaitInEffect';
+import AbortFetchComponent from './components/AbortFetchComponent';
+import UserListManipulated from './components/UserListManipulated'; */}
+import ButtonClicker from './components/ButtonClicker';
+import LinkPreventer from './components/LinkPreventer';
+import NameForm from './components/NameForm';
+import UncontrolledNameForm from './components/UncontrolledNameForm';
+import ValidationForm from './components/ValidationForm';
+import RegistrationForm from './components/RegistrationFom';
 
 function App() {
   const [currentUserId, setCurrentUserId] = useState(1);
@@ -88,6 +99,35 @@ function App() {
 
       <section>
         <SimpleFormPreview />
+      </section>
+
+      { /* <section>
+        <FetchDataComponent />
+        <AxiosDataComponent />
+        <AsyncAwaitInEffect />
+        <AbortFetchComponent /> 
+        <UserListManipulated />
+      </section> */}
+
+      <section>
+        <ButtonClicker />
+      </section>
+
+      <section>
+        <LinkPreventer />
+      </section>
+
+      <section>
+        <NameForm />
+        <UncontrolledNameForm />
+      </section>
+
+      <section>
+        <ValidationForm />
+      </section>
+
+      <section>
+        <RegistrationForm />
       </section>
     </main>
   );
