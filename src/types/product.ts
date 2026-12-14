@@ -12,3 +12,14 @@ export interface Product {
     category_id: number
     created_at: string
 }
+
+// Versi Eksplisit (Mudah dibaca dan dipahami pemula):
+export interface CreateProductInput {
+  name: string
+  description: string
+  price: number
+  stock: number
+  status: ProductStatus
+  category_id: number
+  merchant_name: string
+}
