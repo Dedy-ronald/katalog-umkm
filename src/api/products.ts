@@ -1,17 +1,34 @@
 // src/api/products.ts
 import type { CreateProductInput, Product } from '../types/product'
-import fetchJson from './http'
+import { fetchJson } from './http'
 
-// Fungsi bersih dan terisolasi untuk mengambil daftar produk
+// Tipe data input pembaruan produk (semua kolom opsional)
+export type UpdateProductInput = Partial<CreateProductInput>
+
 export function getProducts(): Promise<Product[]> {
-  return fetchJson<Product[]>("/products")
+  return fetchJson<Product[]>('/products')
 }
 
 export function createProduct(input: CreateProductInput): Promise<Product> {
   return fetchJson<Product>('/products', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    // created_at diisi sementara di sisi klien (di Bulan 4 backend yang akan mengisinya)
     body: JSON.stringify({ ...input, created_at: new Date().toISOString() }),
+  })
+}
+
+// TODO 1: Implementasikan updateProduct dengan metode 'PATCH'
+export function updateProduct(id: number, input: UpdateProductInput): Promise<Product> {
+  return fetchJson<Product>(`/products/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  })
+}
+
+// TODO 2: Implementasikan deleteProduct dengan metode 'DELETE'
+export function deleteProduct(id: number): Promise<void> {
+  return fetchJson<void>(`/products/${id}`, {
+    method: 'DELETE',
   })
 }

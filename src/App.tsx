@@ -21,6 +21,7 @@ import NameForm from './components/NameForm';
 import UncontrolledNameForm from './components/UncontrolledNameForm';
 import ValidationForm from './components/ValidationForm';
 import RegistrationForm from './components/RegistrationFom';
+import { MerchantForm } from './components/MerchantForm';
 
 function App() {
   const [currentUserId, setCurrentUserId] = useState(1);
@@ -57,6 +58,17 @@ function App() {
     };
   }, []);
 
+  const handleAddMerchant = (newMerchantData: Omit<Merchant, 'id'>) => {
+    const newMerchant: Merchant = {
+      ...newMerchantData,
+      id: Date.now(),
+    };
+
+    setMerchants((prev) => [...prev, newMerchant]);
+  };
+
+  const openCount = merchants.filter((merchant) => merchant.is_open).length;
+
   return (
     <main style={{ maxWidth: '1000px', margin: '0 auto', padding: '24px 16px' }}>
       <header>
@@ -67,6 +79,12 @@ function App() {
 
       <section style={{ marginTop: '3rem' }}>
         <h2>Direktori Mitra UMKM</h2>
+        <p className="merchant-summary">
+          Menampilkan {merchants.length} mitra ({openCount} sedang buka)
+        </p>
+
+        <MerchantForm onSubmitMerchant={handleAddMerchant} />
+
         {isLoadingMerchants && <p>Sedang memuat data mitra UMKM...</p>}
         {merchantsError && <p role="alert">Gagal memuat mitra: {merchantsError}</p>}
         {!isLoadingMerchants && !merchantsError && (

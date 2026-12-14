@@ -10,3 +10,12 @@ export interface Merchant {
     min_order: number;
     promo_text?: string;
 }
+
+export interface MerchantFormValues {
+  name: string;
+  city: string;
+  tier: MerchantTier;
+  min_order: string;
+  promo_text: string;
+  agree: boolean;
+}
