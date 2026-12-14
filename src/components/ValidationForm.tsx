@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, type ChangeEvent } from 'react';
 
 function ValidationForm() {
   const [email, setEmail] = useState('');
@@ -6,7 +6,7 @@ function ValidationForm() {
   const [emailError, setEmailError] = useState('');
   const [passwordError, setPasswordError] = useState('');
 
-  const validateEmail = (email) => {
+  const validateEmail = (email: string) => {
     if (!email.includes('@')) {
       setEmailError('Email harus mengandung karakter "@"');
     } else {
@@ -14,7 +14,7 @@ function ValidationForm() {
     }
   };
 
-  const validatePassword = (password) => {
+  const validatePassword = (password: string) => {
     if (password.length < 6) {
       setPasswordError('Password minimal 6 karakter');
     } else {
@@ -22,13 +22,13 @@ function ValidationForm() {
     }
   };
 
-  const handleEmailChange = (e) => {
+  const handleEmailChange = (e: ChangeEvent<HTMLInputElement>) => {
     const newEmail = e.target.value;
     setEmail(newEmail);
     validateEmail(newEmail); // Validasi real-time
   };
 
-  const handlePasswordChange = (e) => {
+  const handlePasswordChange = (e:ChangeEvent<HTMLInputElement>) => {
     const newPassword = e.target.value;
     setPassword(newPassword);
     validatePassword(newPassword); // Validasi real-time

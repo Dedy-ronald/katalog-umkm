@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { type SyntheticEvent } from 'react';
 
 function LinkPreventer() {
-    const handleClick = (event) => {
+    const handleClick = (event: SyntheticEvent) => {
         // Mencegah perilaku default dari link (yaitu, navigasi ke URL)
         event.preventDefault();
         console.log('Link diklik, tapi navigasi dicegah!');
