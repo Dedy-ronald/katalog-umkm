@@ -14,7 +14,7 @@ function ProductCard({ product }: ProductCardProps) {
       <h3>{product.name}</h3>
       {product.status === 'draft' && <span className="badge">Draft</span>}
       <p>{product.description}</p>
-      
+
       {/* Tampilkan harga terformat */}
       <p>
         <strong>{formatRupiah(product.price)}</strong>
@@ -27,6 +27,9 @@ function ProductCard({ product }: ProductCardProps) {
 
       <p>
         <small>UMKM: {product.merchant_name}</small>
+      </p>
+      <p className="product-sku">
+        <small>Kode SKU: {product.sku}</small>
       </p>
     </article>
   )
