@@ -1,12 +1,18 @@
 import { useEffect, useState } from 'react';
 import { getMerchants } from '../api/merchants';
 import type { Merchant } from '../types/merchant';
-import { MerchantList } from '../components/MerchantList'; // atau import MerchantList from ... jika export default
+import { MerchantList } from '../components/MerchantList';
+
+type StatusFilter = 'semua' | 'buka' | 'tutup';
 
 export function MerchantsPage() {
   const [merchants, setMerchants] = useState<Merchant[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // State Tahap 3: Filter status & daftar ID favorit
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('semua');
+  const [favoriteIds, setFavoriteIds] = useState<number[]>([]);
 
   useEffect(() => {
     let ignore = false;
@@ -40,6 +46,20 @@ export function MerchantsPage() {
     };
   }, []);
 
+  // Fungsi toggle favorit secara immutable (tanpa .push)
+  function handleToggleFavorite(id: number) {
+    setFavoriteIds((prev) =>
+      prev.includes(id) ? prev.filter((favId) => favId !== id) : [...prev, id]
+    );
+  }
+
+  // Derived state: dihitung langsung saat render (bukan state kedua)
+  const filteredMerchants = merchants.filter((merchant) => {
+    if (statusFilter === 'buka') return merchant.is_open;
+    if (statusFilter === 'tutup') return !merchant.is_open;
+    return true;
+  });
+
   if (isLoading) {
     return <p>Sedang memuat data mitra...</p>;
   }
@@ -51,7 +71,38 @@ export function MerchantsPage() {
   return (
     <main>
       <h1>Direktori Mitra UMKM</h1>
-      <MerchantList merchants={merchants} />
+
+      <div className="filter-group">
+        <button
+          type="button"
+          className={statusFilter === 'semua' ? 'active' : ''}
+          onClick={() => setStatusFilter('semua')}
+        >
+          Semua
+        </button>
+        <button
+          type="button"
+          className={statusFilter === 'buka' ? 'active' : ''}
+          onClick={() => setStatusFilter('buka')}
+        >
+          Buka
+        </button>
+        <button
+          type="button"
+          className={statusFilter === 'tutup' ? 'active' : ''}
+          onClick={() => setStatusFilter('tutup')}
+        >
+          Tutup
+        </button>
+      </div>
+
+      <p>Favorit: {favoriteIds.length} mitra</p>
+
+      <MerchantList
+        merchants={filteredMerchants}
+        favoriteIds={favoriteIds}
+        onToggleFavorite={handleToggleFavorite}
+      />
     </main>
   );
 }
