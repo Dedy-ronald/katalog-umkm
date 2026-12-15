@@ -1,9 +1,13 @@
 import { useState, type ChangeEvent, type SyntheticEvent } from 'react';
-import type { Merchant, MerchantFormValues } from '../types/merchant';
+import type {
+  CreateMerchantInput,
+  Merchant,
+  MerchantFormValues,
+} from '../types/merchant';
 import { MerchantCard } from './MerchantCard';
 
 interface MerchantFormProps {
-  onSubmitMerchant: (merchant: Omit<Merchant, 'id'>) => void;
+  onSubmit: (input: CreateMerchantInput) => Promise<void>;
 }
 
 type FormErrors = Partial<Record<keyof MerchantFormValues, string>>;
@@ -29,10 +33,27 @@ function parseValidMinOrder(rawMinOrder: string): number | null {
   return parsed;
 }
 
-export function MerchantForm({ onSubmitMerchant }: MerchantFormProps) {
+function toInput(values: MerchantFormValues): CreateMerchantInput {
+  const validMinOrder = parseValidMinOrder(values.min_order) ?? 0;
+  const trimmedPromo = values.promo_text.trim();
+
+  return {
+    name: values.name.trim(),
+    city: values.city.trim(),
+    tier: values.tier,
+    min_order: validMinOrder,
+    is_open: true,
+    rating: 0,
+    ...(trimmedPromo !== '' ? { promo_text: trimmedPromo } : {}),
+  };
+}
+
+export function MerchantForm({ onSubmit }: MerchantFormProps) {
   const [formValues, setFormValues] =
     useState<MerchantFormValues>(INITIAL_FORM_VALUES);
   const [errors, setErrors] = useState<FormErrors>({});
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const handleChange = (
     event: ChangeEvent<
@@ -79,8 +100,9 @@ export function MerchantForm({ onSubmitMerchant }: MerchantFormProps) {
     return nextErrors;
   };
 
-  const handleSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
-  event.preventDefault();
+  const handleSubmit = async (event: SyntheticEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setSubmitError(null);
 
     const nextErrors = validateForm(formValues);
     if (Object.keys(nextErrors).length > 0) {
@@ -88,22 +110,19 @@ export function MerchantForm({ onSubmitMerchant }: MerchantFormProps) {
       return;
     }
 
-    const validMinOrder = parseValidMinOrder(formValues.min_order) ?? 0;
-    const trimmedPromo = formValues.promo_text.trim();
-
-    const newMerchantPayload: Omit<Merchant, 'id'> = {
-      name: formValues.name.trim(),
-      city: formValues.city.trim(),
-      tier: formValues.tier,
-      min_order: validMinOrder,
-      rating: 0,
-      is_open: true,
-      ...(trimmedPromo !== '' ? { promo_text: trimmedPromo } : {}),
-    };
-
-    onSubmitMerchant(newMerchantPayload);
-    setFormValues(INITIAL_FORM_VALUES);
-    setErrors({});
+    setIsSubmitting(true);
+    try {
+      const payload = toInput(formValues);
+      await onSubmit(payload);
+      setFormValues(INITIAL_FORM_VALUES);
+      setErrors({});
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Gagal mendaftarkan mitra baru.';
+      setSubmitError(message);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const previewMinOrder = parseValidMinOrder(formValues.min_order) ?? 0;
@@ -124,6 +143,12 @@ export function MerchantForm({ onSubmitMerchant }: MerchantFormProps) {
     <section className="merchant-form-section">
       <form className="merchant-form" onSubmit={handleSubmit} noValidate>
         <h2>Form Pendaftaran Mitra UMKM</h2>
+
+        {submitError && (
+          <p className="form-error" role="alert">
+            {submitError}
+          </p>
+        )}
 
         <div className="form-field">
           <label htmlFor="merchant-name">Nama Toko</label>
@@ -217,12 +242,18 @@ export function MerchantForm({ onSubmitMerchant }: MerchantFormProps) {
           {errors.agree && <p className="form-error">{errors.agree}</p>}
         </div>
 
-        <button type="submit">Daftar Mitra</button>
+        <button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? 'Menyimpan...' : 'Daftar Mitra'}
+        </button>
       </form>
 
       <div className="merchant-preview">
         <h3>Pratinjau Kartu Mitra</h3>
-        <MerchantCard merchant={previewMerchant} />
+        <MerchantCard
+          merchant={previewMerchant}
+          isFavorite={false}
+          onToggleFavorite={() => {}}
+        />
       </div>
     </section>
   );
