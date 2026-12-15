@@ -1,6 +1,7 @@
 // src/api/products.ts
 import type { CreateProductInput, Product } from '../types/product'
 import { fetchJson } from './http'
+import request from './http'
 
 // Tipe data input pembaruan produk (semua kolom opsional)
 export type UpdateProductInput = Partial<CreateProductInput>
@@ -31,4 +32,25 @@ export function deleteProduct(id: number): Promise<void> {
   return fetchJson<void>(`/products/${id}`, {
     method: 'DELETE',
   })
+}
+
+export default async function getProduct(): Promise<Product[]>{
+  return await request<Product[]>({
+    method: "GET",
+    url: "/products",
+  });
+}
+
+export async function createProduct2(
+  input: CreateProductInput,
+): Promise<Product> {
+  return await request<Product>({
+    method: "POST",
+    url: "/products",
+    data: {
+      ...input,
+      created_at: new Date().toISOString(),
+      id: Math.floor(Math.random() * 99999),
+    }
+  });
 }

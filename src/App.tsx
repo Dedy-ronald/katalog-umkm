@@ -22,6 +22,7 @@ import UncontrolledNameForm from './components/UncontrolledNameForm';
 import ValidationForm from './components/ValidationForm';
 import RegistrationForm from './components/RegistrationFom';
 import { MerchantForm } from './components/MerchantForm';
+import { MerchantsPage } from './pages/MerchantsPage';
 
 function App() {
   const [currentUserId, setCurrentUserId] = useState(1);
@@ -146,6 +147,10 @@ function App() {
 
       <section>
         <RegistrationForm />
+      </section>
+
+      <section>
+        <MerchantsPage />
       </section>
     </main>
   );

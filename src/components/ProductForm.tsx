@@ -7,6 +7,7 @@ import type { CreateProductInput, ProductStatus } from '../types/product'
 interface FormValues {
   name: string
   description: string
+  sku: string
   price: string
   stock: string
   status: ProductStatus
@@ -16,6 +17,7 @@ interface FormValues {
 const emptyValues: FormValues = {
   name: '',
   description: '',
+  sku:'',
   price: '',
   stock: '',
   status: 'active',
@@ -27,6 +29,7 @@ function toInput(values: FormValues): CreateProductInput {
   return {
     name: values.name.trim(),
     description: values.description.trim(),
+    sku: values.sku.trim(),
     // TODO 1: Konversikan price dan stock dari string ke number
     price: Number(values.price),
     stock: Number(values.stock),
@@ -84,6 +87,18 @@ function ProductForm({ onSubmit }: ProductFormProps) {
         <label>
           Deskripsi:
           <textarea name="description" value={values.description} onChange={handleChange} />
+        </label>
+      </div>
+
+      <div>
+        <label>
+          SKU:
+          <input
+            name="sku"
+            value={values.sku}
+            onChange={handleChange}
+            required
+          />
         </label>
       </div>
 

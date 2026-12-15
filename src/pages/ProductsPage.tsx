@@ -1,10 +1,9 @@
 // src/pages/ProductsPage.tsx
 import { useEffect, useState } from 'react'
-import { createProduct, getProducts } from '../api/products'
+import getProduct, { createProduct2 } from '../api/products'
 import ProductList from '../components/ProductList'
 import type { CreateProductInput, Product } from '../types/product'
 import ProductForm from '../components/ProductForm'
-
 
 
 function ProductsPage() {
@@ -17,7 +16,7 @@ function ProductsPage() {
 
     async function loadData() {
       try {
-        const data = await getProducts()
+        const data = await getProduct()
         if (!ignore) {
           setProducts(data)
         }
@@ -44,7 +43,7 @@ function ProductsPage() {
 
     async function handleCreateProduct(input: CreateProductInput) {
       // 1. Kirim ke server lewat HTTP POST
-      const newProduct = await createProduct(input)
+      const newProduct = await createProduct2(input)
           
       // 2. Perbarui state lokal secara instan (Optimistic-like feel tanpa reload)
       setProducts((currentProducts) => [...currentProducts, newProduct])
