@@ -14,6 +14,7 @@ export function MerchantsPage() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('semua');
   const [favoriteIds, setFavoriteIds] = useState<number[]>([]);
 
+  // Tahap 2: Ambil data mitra dari server
   useEffect(() => {
     let ignore = false;
 
@@ -59,6 +60,15 @@ export function MerchantsPage() {
     if (statusFilter === 'tutup') return !merchant.is_open;
     return true;
   });
+
+  // Tahap 4: Efek samping judul tab browser dinamis
+  useEffect(() => {
+    document.title = `Direktori Mitra (${filteredMerchants.length})`;
+
+    return () => {
+      document.title = 'Katalog UMKM';
+    };
+  }, [filteredMerchants.length]);
 
   if (isLoading) {
     return <p>Sedang memuat data mitra...</p>;
