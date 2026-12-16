@@ -3,9 +3,10 @@ import ProductCard from "./ProductCard";
 
 interface ProductListProps {
   products: Product[];
+  onDelete: (id: number) => Promise<void>;
 }
 
-function ProductList({ products }: ProductListProps) {
+function ProductList({ products, onDelete }: ProductListProps) {
   if (products.length === 0) {
     return (
       <p className="empty-message">
@@ -17,7 +18,11 @@ function ProductList({ products }: ProductListProps) {
   return (
     <div className="product-list">
       {products.map((product) => (
-        <ProductCard key={product.id} product={product} />
+        <ProductCard
+          key={product.id}
+          product={product}
+          onDelete={onDelete}
+        />
       ))}
     </div>
   );
