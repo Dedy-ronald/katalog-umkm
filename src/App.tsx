@@ -13,7 +13,7 @@ import NameForm from './components/NameForm';
 import UncontrolledNameForm from './components/UncontrolledNameForm';
 import ValidationForm from './components/ValidationForm';
 import RegistrationForm from './components/RegistrationFom';
-import { MerchantsPage } from './pages/MerchantsPage';
+import MerchantsPage from './pages/MerchantsPage';
 
 function App() {
   const [currentUserId, setCurrentUserId] = useState(1);
@@ -24,11 +24,11 @@ function App() {
         <h1>Katalog UMKM Nusantara</h1>
       </header>
 
-      <ProductsPage />
-
-      <section style={{ marginTop: '3rem' }}>
+      <section style={{ marginTop: '2rem', marginBottom: '3rem' }}>
         <MerchantsPage />
       </section>
+
+      <ProductsPage />
 
       <section style={{ marginBottom: '3rem' }}>
         <ProductCounter />
@@ -38,7 +38,7 @@ function App() {
         <div>
           <h1>Aplikasi Profil Pengguna</h1>
           <UserProfile userId={currentUserId} />
-          <button onClick={() => setCurrentUserId(prevId => prevId + 1)}>
+          <button onClick={() => setCurrentUserId((prevId) => prevId + 1)}>
             Lihat Pengguna Berikutnya
           </button>
         </div>
