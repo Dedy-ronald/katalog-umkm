@@ -1,13 +1,19 @@
 // src/components/ProductCard.tsx
+import { useState } from 'react'
 import type { Product } from '../types/product'
+import type { UpdateProductInput } from '../api/products'
 import { formatRupiah } from '../utils/format'
+import ProductEditForm from './ProductEditForm'
 
 interface ProductCardProps {
   product: Product
   onDelete: (id: number) => Promise<void>
+  onSave: (id: number, input: UpdateProductInput) => Promise<void>
 }
 
-function ProductCard({ product, onDelete }: ProductCardProps) {
+function ProductCard({ product, onDelete, onSave }: ProductCardProps) {
+  // State lokal untuk menentukan apakah kartu ini sedang dalam mode edit
+  const [isEditing, setIsEditing] = useState<boolean>(false)
   const isOutOfStock = product.stock === 0
 
   async function handleDeleteClick() {
@@ -19,6 +25,24 @@ function ProductCard({ product, onDelete }: ProductCardProps) {
     }
   }
 
+  // [KODE BARU 1] Letakkan tepat di bawah handleDeleteClick, sebelum return tampilan normal
+  if (isEditing) {
+    return (
+      <article className="product-card">
+        <h3>{product.name}</h3>
+        <ProductEditForm
+          product={product}
+          onCancel={() => setIsEditing(false)}
+          onSave={async (input) => {
+            await onSave(product.id, input)
+            setIsEditing(false)
+          }}
+        />
+      </article>
+    )
+  }
+
+  // TAMPILAN NORMAL KARTU
   return (
     <article className="product-card">
       <h3>{product.name}</h3>
@@ -43,6 +67,10 @@ function ProductCard({ product, onDelete }: ProductCardProps) {
       </p>
 
       <div style={{ display: 'flex', gap: '8px', marginTop: '12px' }}>
+        {/* [KODE BARU 2] Letakkan tombol Edit di dalam container tombol aksi, sebelum tombol Hapus */}
+        <button type="button" onClick={() => setIsEditing(true)}>
+          Edit
+        </button>
         <button type="button" onClick={handleDeleteClick}>
           Hapus
         </button>

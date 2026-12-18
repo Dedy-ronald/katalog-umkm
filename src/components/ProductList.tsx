@@ -1,12 +1,14 @@
+import type { UpdateProductInput } from "../api/products";
 import type { Product } from "../types/product";
 import ProductCard from "./ProductCard";
 
 interface ProductListProps {
   products: Product[];
   onDelete: (id: number) => Promise<void>;
+  onSave: (id: number, input: UpdateProductInput) => Promise<void>;
 }
 
-function ProductList({ products, onDelete }: ProductListProps) {
+function ProductList({ products, onDelete, onSave }: ProductListProps) {
   if (products.length === 0) {
     return (
       <p className="empty-message">
@@ -22,6 +24,7 @@ function ProductList({ products, onDelete }: ProductListProps) {
           key={product.id}
           product={product}
           onDelete={onDelete}
+          onSave={onSave}
         />
       ))}
     </div>

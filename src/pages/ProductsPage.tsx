@@ -1,6 +1,7 @@
 // src/pages/ProductsPage.tsx
 import { useEffect, useState } from 'react'
-import getProduct, { deleteProduct, createProduct2 } from '../api/products'
+import getProduct, { deleteProduct, createProduct2, updateProduct } from '../api/products'
+import type { UpdateProductInput } from '../api/products'
 import ProductList from '../components/ProductList'
 import type { CreateProductInput, Product } from '../types/product'
 import ProductForm from '../components/ProductForm'
@@ -57,6 +58,16 @@ function ProductsPage() {
     }
   }
 
+  async function handleSaveProduct(id: number, input: UpdateProductInput) {
+    // 1. Kirim perubahan PATCH ke server
+    const updatedProduct = await updateProduct(id, input)
+
+    // 2. Perbarui state lokal menggunakan jurus .map()
+    setProducts((current) =>
+      current.map((product) => (product.id === id ? updatedProduct : product))
+    )
+  }
+
   if (isLoading) {
     return <p className="loading-state">Sedang memuat data katalog UMKM...</p>
   }
@@ -70,7 +81,11 @@ function ProductsPage() {
       <ProductForm onSubmit={handleCreateProduct} />
       <hr style={{ margin: '24px 0', border: 'none', borderTop: '1px solid #e2e8f0' }} />
       <p>Menampilkan {products.length} produk dari server</p>
-      <ProductList products={products} onDelete={handleDeleteProduct} />
+      <ProductList
+        products={products}
+        onDelete={handleDeleteProduct}
+        onSave={handleSaveProduct}
+      />
     </section>
   )
 }
