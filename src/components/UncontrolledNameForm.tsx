@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import { useRef } from 'react';
 
 function UncontrolledNameForm() {
   const nameInputRef = useRef(null); // Membuat ref

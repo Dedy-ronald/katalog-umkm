@@ -84,5 +84,64 @@
             "merchant_name": "Tani Makmur",
             "created_at": "2026-03-05T08:15:00Z"
         }
+    ],
+    "merchants": [
+        {
+            "id": 1,
+            "name": "Dapur Bu Sari",
+            "city": "Yogyakarta",
+            "tier": "unggulan",
+            "min_order": 15000,
+            "promo_text": "Gratis ongkir area kota",
+            "is_open": true,
+            "rating": 4.8
+        },
+        {
+            "id": 2,
+            "name": "Kue Mbak Rina",
+            "city": "Bantul",
+            "tier": "verified",
+            "min_order": 0,
+            "promo_text": "Diskon 10% pembelian pertama",
+            "is_open": true,
+            "rating": 4.9
+        },
+        {
+            "id": 3,
+            "name": "Anyaman Nusa",
+            "city": "Kulon Progo",
+            "tier": "reguler",
+            "min_order": 50000,
+            "is_open": false,
+            "rating": 4.5
+        },
+        {
+            "id": 4,
+            "name": "Butik Kirana",
+            "city": "Sleman",
+            "tier": "verified",
+            "min_order": 30000,
+            "promo_text": "Bonus bros cantik",
+            "is_open": true,
+            "rating": 4.7
+        },
+        {
+            "id": 5,
+            "name": "Tani Makmur",
+            "city": "Gunungkidul",
+            "tier": "unggulan",
+            "min_order": 20000,
+            "is_open": true,
+            "rating": 4.6
+        },
+        {
+            "id": 6,
+            "name": "Bakpia Sari Rasa",
+            "city": "Yogyakarta",
+            "tier": "reguler",
+            "min_order": 0,
+            "is_open": false,
+            "rating": 4.8
+        }
     ]
 }

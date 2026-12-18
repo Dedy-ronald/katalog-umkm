@@ -1,4 +1,4 @@
-import React, { useState, type SyntheticEvent } from 'react';
+import { useState, type SyntheticEvent } from 'react';
 
 function RegistrationForm() {
   const [username, setUsername] = useState('');

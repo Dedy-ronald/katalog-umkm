@@ -1,6 +1,7 @@
 // src/api/http.ts
 import { API_URL } from '../config'
 import { ApiError } from '../errors/ApiError'
+import axios, { type AxiosRequestConfig } from "axios" 
 
 export async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_URL}${path}`, init)
@@ -17,4 +18,20 @@ export async function fetchJson<T>(path: string, init?: RequestInit): Promise<T>
 
   // 3. Untuk status 200/201, baca isi data JSON seperti biasa
   return (await response.json()) as T
+}
+
+export default async function request<T>(
+  config: AxiosRequestConfig,
+): Promise<T> {
+  const apiClient = axios.create({
+    baseURL: API_URL,
+    timeout: 10000,
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+  });
+
+  const response = await apiClient.request<T>(config);
+  return response.data as T;
 }

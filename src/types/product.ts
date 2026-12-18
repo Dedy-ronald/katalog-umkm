@@ -17,6 +17,7 @@ export interface Product {
 export interface CreateProductInput {
   name: string
   description: string
+  sku: string
   price: number
   stock: number
   status: ProductStatus
