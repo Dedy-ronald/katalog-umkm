@@ -1,17 +1,20 @@
 // src/api/http.ts
 import { API_URL } from '../config'
+import { ApiError } from '../errors/ApiError'
 
-// Versi sederhana pembungkus fetch:
-export default async function fetchJson<T>(
-  path: string, 
-  init?: RequestInit,
-): Promise<T> {
+export async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_URL}${path}`, init)
 
-  // Cek apakah status HTTP berada di rentang sukses (200-299)
+  // 1. Jika gagal, lemparkan ApiError dengan membawa nomor status HTTP
   if (!response.ok) {
-    throw new Error(`Permintaan gagal dengan kode status ${response.status}`)
+    throw new ApiError(response.status, `Permintaan gagal dengan kode status ${response.status}`)
   }
 
+  // 2. Tangani DELETE: status 204 No Content tidak memiliki isi data JSON
+  if (response.status === 204) {
+    return undefined as T
+  }
+
+  // 3. Untuk status 200/201, baca isi data JSON seperti biasa
   return (await response.json()) as T
 }
