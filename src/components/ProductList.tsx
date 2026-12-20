@@ -1,4 +1,4 @@
-import type { UpdateProductInput } from "../api/products";
+import type { UpdateProductInput } from "../types/product";
 import type { Product } from "../types/product";
 import ProductCard from "./ProductCard";
 
