@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { Product } from '../types/product'
-import type { UpdateProductInput } from '../api/products'
+import type { UpdateProductInput } from '../types/product'
 
 interface ProductEditFormProps {
   product: Product

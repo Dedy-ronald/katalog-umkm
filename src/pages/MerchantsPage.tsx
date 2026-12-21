@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react';
-import { getMerchants } from '../api/merchants';
-import type { Merchant } from '../types/merchant';
+import {
+  createMerchant,
+  deleteMerchant,
+  getMerchants,
+  updateMerchant,
+} from '../api/merchants';
+import type { UpdateMerchantInput } from '../api/merchants';
+import type { CreateMerchantInput, Merchant } from '../types/merchant';
+import { MerchantCreateForm } from '../components/MerchantCreateForm';
 import { MerchantList } from '../components/MerchantList';
 
 type StatusFilter = 'semua' | 'buka' | 'tutup';
@@ -9,6 +16,9 @@ export function MerchantsPage() {
   const [merchants, setMerchants] = useState<Merchant[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // State form tambah mitra (Create)
+  const [isCreating, setIsCreating] = useState<boolean>(false);
 
   // State Tahap 3: Filter status & daftar ID favorit
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('semua');
@@ -47,10 +57,42 @@ export function MerchantsPage() {
     };
   }, []);
 
+  // Tambah mitra baru via POST lalu sisipkan ke state lokal secara immutable
+  async function handleCreateMerchant(input: CreateMerchantInput) {
+    const createdMerchant = await createMerchant(input);
+    setMerchants((current) => [createdMerchant, ...current]);
+    setIsCreating(false);
+  }
+
   // Fungsi toggle favorit secara immutable (tanpa .push)
   function handleToggleFavorite(id: number) {
     setFavoriteIds((prev) =>
       prev.includes(id) ? prev.filter((favId) => favId !== id) : [...prev, id]
+    );
+  }
+
+  // Hapus mitra di server lalu buang dari state lokal (.filter)
+  async function handleDeleteMerchant(id: number) {
+    try {
+      await deleteMerchant(id);
+      setMerchants((current) =>
+        current.filter((merchant) => merchant.id !== id)
+      );
+      setFavoriteIds((prev) => prev.filter((favId) => favId !== id));
+    } catch (error) {
+      alert(
+        error instanceof Error ? error.message : 'Gagal menghapus data mitra.'
+      );
+    }
+  }
+
+  // Edit mitra via PATCH lalu ganti item terkait di state lokal (.map)
+  async function handleSaveMerchant(id: number, input: UpdateMerchantInput) {
+    const updatedMerchant = await updateMerchant(id, input);
+    setMerchants((current) =>
+      current.map((merchant) =>
+        merchant.id === id ? updatedMerchant : merchant
+      )
     );
   }
 
@@ -82,6 +124,22 @@ export function MerchantsPage() {
     <main>
       <h1>Direktori Mitra UMKM</h1>
 
+      <div className="page-actions">
+        <button
+          type="button"
+          onClick={() => setIsCreating((prev) => !prev)}
+        >
+          {isCreating ? 'Tutup Form' : '+ Tambah Mitra'}
+        </button>
+      </div>
+
+      {isCreating && (
+        <MerchantCreateForm
+          onCreate={handleCreateMerchant}
+          onCancel={() => setIsCreating(false)}
+        />
+      )}
+
       <div className="filter-group">
         <button
           type="button"
@@ -112,6 +170,8 @@ export function MerchantsPage() {
         merchants={filteredMerchants}
         favoriteIds={favoriteIds}
         onToggleFavorite={handleToggleFavorite}
+        onDelete={handleDeleteMerchant}
+        onSave={handleSaveMerchant}
       />
     </main>
   );

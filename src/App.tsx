@@ -1,4 +1,5 @@
 // src/App.tsx
+import { Routes, Route, Link } from 'react-router-dom';
 import { useState } from 'react';
 import ProductCounter from './components/ProductCounter';
 import Timer from './components/Timer';
@@ -14,19 +15,26 @@ import UncontrolledNameForm from './components/UncontrolledNameForm';
 import ValidationForm from './components/ValidationForm';
 import RegistrationForm from './components/RegistrationFom';
 import { MerchantsPage } from './pages/MerchantsPage';
+import ProductDetailPage from './pages/ProductDetailPage';
 
-function App() {
+function AboutPage() {
+  return (
+    <div>
+      <h2>Tentang Mini Katalog UMKM</h2>
+      <p>Aplikasi kurasi produk lokal karya pengusaha UMKM Nusantara</p>
+      <Link to="/">← Kembali ke Beranda</Link>
+    </div>
+  );
+}
+
+function SandboxPage() {
   const [currentUserId, setCurrentUserId] = useState(1);
 
   return (
-    <main style={{ maxWidth: '1000px', margin: '0 auto', padding: '24px 16px' }}>
-      <header>
-        <h1>Katalog UMKM Nusantara</h1>
-      </header>
+    <div>
+      <h2>Sandbox Komponen & Latihan</h2>
 
-      <ProductsPage />
-
-      <section style={{ marginTop: '3rem' }}>
+      <section style={{ marginTop: '2rem' }}>
         <MerchantsPage />
       </section>
 
@@ -36,9 +44,9 @@ function App() {
 
       <section style={{ marginBottom: '3rem' }}>
         <div>
-          <h1>Aplikasi Profil Pengguna</h1>
+          <h3>Aplikasi Profil Pengguna</h3>
           <UserProfile userId={currentUserId} />
-          <button onClick={() => setCurrentUserId(prevId => prevId + 1)}>
+          <button onClick={() => setCurrentUserId((prevId) => prevId + 1)}>
             Lihat Pengguna Berikutnya
           </button>
         </div>
@@ -77,6 +85,36 @@ function App() {
       <section>
         <RegistrationForm />
       </section>
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <main style={{ maxWidth: '1000px', margin: '0 auto', padding: '24px 16px' }}>
+      <header style={{ marginBottom: '24px' }}>
+        <h1>Katalog UMKM Nusantara</h1>
+        <nav style={{ display: 'flex', gap: '16px' }}>
+          <Link to="/">Daftar Produk</Link>
+          <Link to="/about">Tentang Kami</Link>
+          <Link to="/sandbox">Sandbox Latihan</Link>
+        </nav>
+      </header>
+
+      <Routes>
+        <Route path="/" element={<ProductsPage />} />
+        <Route path="/products/:id" element={<ProductDetailPage />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/sandbox" element={<SandboxPage />} />
+        <Route
+          path="*"
+          element={
+            <p>
+              Halaman tidak ditemukan. <Link to="/">Kembali ke Katalog</Link>
+            </p>
+          }
+        />
+      </Routes>
     </main>
   );
 }
