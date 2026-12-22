@@ -9,8 +9,8 @@ interface MerchantCardProps {
   merchant: Merchant;
   isFavorite: boolean;
   onToggleFavorite: (id: number) => void;
-  onDelete: (id: number) => Promise<void>;
-  onSave: (id: number, input: UpdateMerchantInput) => Promise<void>;
+  onDelete?: (id: number) => Promise<void> | void;
+  onSave?: (id: number, input: UpdateMerchantInput) => Promise<void> | void;
 }
 
 const tierConfig: Record<
@@ -37,7 +37,7 @@ export function MerchantCard({
     const isConfirmed = window.confirm(
       `Apakah Anda yakin ingin menghapus "${merchant.name}"?`
     );
-    if (!isConfirmed) return;
+    if (!onDelete) return;
 
     setIsDeleting(true);
     try {
@@ -47,19 +47,17 @@ export function MerchantCard({
     }
   }
 
-  if (isEditing) {
+ if (isEditing) {
     return (
-      <article
-        className={`merchant-card ${!merchant.is_open ? 'merchant-closed' : ''} ${
-          isFavorite ? 'merchant-favorite' : ''
-        }`.trim()}
-      >
+      <article className="merchant-card ...">
         <h3 className="merchant-name">{merchant.name}</h3>
         <MerchantEditForm
           merchant={merchant}
           onCancel={() => setIsEditing(false)}
           onSave={async (input) => {
-            await onSave(merchant.id, input);
+            if (onSave) {
+              await onSave(merchant.id, input);
+            }
             setIsEditing(false);
           }}
         />
