@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { Product } from '../types/product'
-import type { UpdateProductInput } from '../api/products'
+import type { UpdateProductInput } from '../types/product'
 
 interface ProductEditFormProps {
   product: Product
@@ -21,11 +21,20 @@ function ProductEditForm({ product, onSave, onCancel }: ProductEditFormProps) {
     setIsSubmitting(true)
     setErrorMessage(null)
 
+    const parsedPrice = Number(price)
+    const parsedStock = Number(stock)
+
+    if (Number.isNaN(parsedPrice) || parsedPrice < 0 || Number.isNaN(parsedStock) || parsedStock < 0) {
+      setErrorMessage('Harga dan stok harus berupa angka valid (>= 0).')
+      setIsSubmitting(false)
+      return
+    }
+
     try {
       // Kirim hanya field yang diedit (PATCH)
       await onSave({
-        price: Number(price),
-        stock: Number(stock),
+        price: parsedPrice,
+        stock: parsedStock,
       })
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Gagal menyimpan perubahan')

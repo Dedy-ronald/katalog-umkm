@@ -1,7 +1,7 @@
 // src/components/ProductCard.tsx
 import { useState } from 'react'
 import type { Product } from '../types/product'
-import type { UpdateProductInput } from '../api/products'
+import type { UpdateProductInput } from '../types/product'
 import { formatRupiah } from '../utils/format'
 import ProductEditForm from './ProductEditForm'
 
