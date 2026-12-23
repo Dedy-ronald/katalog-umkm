@@ -1,7 +1,7 @@
 // src/api/http.ts
 import { API_URL } from '../config'
 import { ApiError } from '../errors/ApiError'
-import axios, { type AxiosRequestConfig } from "axios" 
+import axios, { AxiosError, type AxiosRequestConfig } from "axios" 
 
 export async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_URL}${path}`, init)
@@ -20,10 +20,7 @@ export async function fetchJson<T>(path: string, init?: RequestInit): Promise<T>
   return (await response.json()) as T
 }
 
-export default async function request<T>(
-  config: AxiosRequestConfig,
-): Promise<T> {
-  const apiClient = axios.create({
+const apiClient = axios.create({
     baseURL: API_URL,
     timeout: 10000,
     headers: {
@@ -32,6 +29,25 @@ export default async function request<T>(
     },
   });
 
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error: AxiosError) => {
+    if (error.response) {
+      return Promise.reject(
+        new ApiError(
+          error.response.status,
+          `Permintaan gagal dengan status ${error.response.status}`,
+        ),
+      );
+    }
+
+    return Promise.reject(error);
+  },
+);
+
+export default async function request<T>(
+  config: AxiosRequestConfig,
+): Promise<T> {
   const response = await apiClient.request<T>(config);
   return response.data as T;
 }

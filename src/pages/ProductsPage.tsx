@@ -1,9 +1,10 @@
 // src/pages/ProductsPage.tsx
-import { useEffect, useState } from 'react';
-import getProduct, { createProduct2 } from '../api/products';
-import ProductList from '../components/ProductList';
-import type { CreateProductInput, Product } from '../types/product';
-import ProductForm from '../components/ProductForm';
+import { useEffect, useState } from 'react'
+import { deleteProduct, updateProduct, getProducts, createProduct } from '../api/products'
+import type { UpdateProductInput } from '../types/product'
+import ProductList from '../components/ProductList'
+import type { CreateProductInput, Product } from '../types/product'
+import ProductForm from '../components/ProductForm'
 
 function ProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -15,7 +16,7 @@ function ProductsPage() {
 
     async function loadData() {
       try {
-        const data = await getProduct();
+        const data = await getProducts()
         if (!ignore) {
           setProducts(data);
         }
@@ -35,13 +36,38 @@ function ProductsPage() {
     loadData();
 
     return () => {
-      ignore = true;
-    };
-  }, []);
+      ignore = true
+    }
+  }, [])
 
   async function handleCreateProduct(input: CreateProductInput) {
-    const newProduct = await createProduct2(input);
-    setProducts((currentProducts) => [...currentProducts, newProduct]);
+    // 1. Kirim ke server lewat HTTP POST
+    const newProduct = await createProduct(input)
+
+    // 2. Perbarui state lokal secara instan (tanpa reload)
+    setProducts((currentProducts) => [...currentProducts, newProduct])
+  }
+
+  async function handleDeleteProduct(id: number) {
+    try {
+      // 1. Panggil server untuk menghapus di database json-server
+      await deleteProduct(id)
+
+      // 2. Buang produk dari daftar state lokal secara immutable (.filter)
+      setProducts((current) => current.filter((product) => product.id !== id))
+    } catch (error) {
+      alert(error instanceof Error ? error.message : 'Gagal menghapus produk')
+    }
+  }
+
+  async function handleSaveProduct(id: number, input: UpdateProductInput) {
+    // 1. Kirim perubahan PATCH ke server
+    const updatedProduct = await updateProduct(id, input)
+
+    // 2. Perbarui state lokal menggunakan jurus .map()
+    setProducts((current) =>
+      current.map((product) => (product.id === id ? updatedProduct : product))
+    )
   }
 
   if (isLoading) {
@@ -59,15 +85,13 @@ function ProductsPage() {
   return (
     <section>
       <ProductForm onSubmit={handleCreateProduct} />
-      <hr
-        style={{
-          margin: '24px 0',
-          border: 'none',
-          borderTop: '1px solid #e2e8f0',
-        }}
-      />
+      <hr style={{ margin: '24px 0', border: 'none', borderTop: '1px solid #e2e8f0' }} />
       <p>Menampilkan {products.length} produk dari server</p>
-      <ProductList products={products} />
+      <ProductList
+        products={products}
+        onDelete={handleDeleteProduct}
+        onSave={handleSaveProduct}
+      />
     </section>
   );
 }
