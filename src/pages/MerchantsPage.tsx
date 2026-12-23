@@ -1,37 +1,29 @@
+// src/pages/ProductsPage.tsx
 import { useEffect, useState } from 'react';
-import { getMerchants } from '../api/merchants';
-import type { Merchant } from '../types/merchant';
-import { MerchantList } from '../components/MerchantList';
+import getProduct, { createProduct2 } from '../api/products';
+import ProductList from '../components/ProductList';
+import type { CreateProductInput, Product } from '../types/product';
+import ProductForm from '../components/ProductForm';
 
-type StatusFilter = 'semua' | 'buka' | 'tutup';
-
-export function MerchantsPage() {
-  const [merchants, setMerchants] = useState<Merchant[]>([]);
+function ProductsPage() {
+  const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // State Tahap 3: Filter status & daftar ID favorit
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('semua');
-  const [favoriteIds, setFavoriteIds] = useState<number[]>([]);
-
-  // Tahap 2: Ambil data mitra dari server
   useEffect(() => {
     let ignore = false;
 
-    async function loadMerchants() {
-      setIsLoading(true);
-      setErrorMessage(null);
-
+    async function loadData() {
       try {
-        const data = await getMerchants();
+        const data = await getProduct();
         if (!ignore) {
-          setMerchants(data);
+          setProducts(data);
         }
-      } catch (err) {
+      } catch (error) {
         if (!ignore) {
-          const message =
-            err instanceof Error ? err.message : 'Gagal memuat data mitra.';
-          setErrorMessage(message);
+          setErrorMessage(
+            error instanceof Error ? error.message : 'Terjadi kendala jaringan'
+          );
         }
       } finally {
         if (!ignore) {
@@ -40,79 +32,44 @@ export function MerchantsPage() {
       }
     }
 
-    loadMerchants();
+    loadData();
 
     return () => {
       ignore = true;
     };
   }, []);
 
-  // Fungsi toggle favorit secara immutable (tanpa .push)
-  function handleToggleFavorite(id: number) {
-    setFavoriteIds((prev) =>
-      prev.includes(id) ? prev.filter((favId) => favId !== id) : [...prev, id]
+  async function handleCreateProduct(input: CreateProductInput) {
+    const newProduct = await createProduct2(input);
+    setProducts((currentProducts) => [...currentProducts, newProduct]);
+  }
+
+  if (isLoading) {
+    return <p className="loading-state">Sedang memuat data katalog UMKM...</p>;
+  }
+
+  if (errorMessage !== null) {
+    return (
+      <p role="alert" className="error-state">
+        Gagal memuat produk: {errorMessage}
+      </p>
     );
   }
 
-  // Derived state: dihitung langsung saat render (bukan state kedua)
-  const filteredMerchants = merchants.filter((merchant) => {
-    if (statusFilter === 'buka') return merchant.is_open;
-    if (statusFilter === 'tutup') return !merchant.is_open;
-    return true;
-  });
-
-  // Tahap 4: Efek samping judul tab browser dinamis
-  useEffect(() => {
-    document.title = `Direktori Mitra (${filteredMerchants.length})`;
-
-    return () => {
-      document.title = 'Katalog UMKM';
-    };
-  }, [filteredMerchants.length]);
-
-  if (isLoading) {
-    return <p>Sedang memuat data mitra...</p>;
-  }
-
-  if (errorMessage) {
-    return <p role="alert">{errorMessage}</p>;
-  }
-
   return (
-    <main>
-      <h1>Direktori Mitra UMKM</h1>
-
-      <div className="filter-group">
-        <button
-          type="button"
-          className={statusFilter === 'semua' ? 'active' : ''}
-          onClick={() => setStatusFilter('semua')}
-        >
-          Semua
-        </button>
-        <button
-          type="button"
-          className={statusFilter === 'buka' ? 'active' : ''}
-          onClick={() => setStatusFilter('buka')}
-        >
-          Buka
-        </button>
-        <button
-          type="button"
-          className={statusFilter === 'tutup' ? 'active' : ''}
-          onClick={() => setStatusFilter('tutup')}
-        >
-          Tutup
-        </button>
-      </div>
-
-      <p>Favorit: {favoriteIds.length} mitra</p>
-
-      <MerchantList
-        merchants={filteredMerchants}
-        favoriteIds={favoriteIds}
-        onToggleFavorite={handleToggleFavorite}
+    <section>
+      <ProductForm onSubmit={handleCreateProduct} />
+      <hr
+        style={{
+          margin: '24px 0',
+          border: 'none',
+          borderTop: '1px solid #e2e8f0',
+        }}
       />
-    </main>
+      <p>Menampilkan {products.length} produk dari server</p>
+      <ProductList products={products} />
+    </section>
   );
 }
+
+export default ProductsPage;
