@@ -51,6 +51,19 @@ function ProductDetail() {
   return <h2>Detail Produk: {productId}</h2>;
 }
 
+// Komponen detail merchant tanpa file baru
+function MerchantDetail() {
+  const { merchantId } = useParams();
+  return (
+    <section>
+      <h2>Detail Merchant: {merchantId}</h2>
+      <p>
+        <Link to="/merchants">← Kembali ke Daftar Merchant</Link>
+      </p>
+    </section>
+  );
+}
+
 function DashboardLayout() {
   return (
     <section>
@@ -83,6 +96,8 @@ function App() {
           <NavLink to="/about">Tentang</NavLink>
           <NavLink to="/contact">Kontak</NavLink>
           <NavLink to="/products/1">Produk 1</NavLink>
+          <NavLink to="/merchants">Merchant</NavLink>
+          <NavLink to="/merchants/1">Merchant 1</NavLink>
           <NavLink to="/dashboard">Dashboard</NavLink>
           <NavLink to="/lab">Latihan Lama</NavLink>
         </nav>
@@ -94,6 +109,8 @@ function App() {
         <Route path="/about" element={<h2>Tentang Kami</h2>} />
         <Route path="/contact" element={<h2>Hubungi Kami</h2>} />
         <Route path="/products/:productId" element={<ProductDetail />} />
+        <Route path="/merchants" element={<MerchantsPage />} />
+        <Route path="/merchants/:merchantId" element={<MerchantDetail />} />
         <Route path="/dashboard" element={<DashboardLayout />}>
           <Route index element={<p>Pilih menu di atas.</p>} />
           <Route path="profile" element={<h3>Profil Pengguna</h3>} />
