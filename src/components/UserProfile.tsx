@@ -13,12 +13,15 @@ interface UserProfileProps {
 function UserProfile({ userId }: UserProfileProps) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [loadedUserId, setLoadedUserId] = useState<number | null>(null);
 
   useEffect(() => {
-    setLoading(true);
+    const controller = new AbortController();
     console.log(`Fetching user data for userId: ${userId}`);
 
-    fetch(`https://jsonplaceholder.typicode.com/users/${userId}`)
+    fetch(`https://jsonplaceholder.typicode.com/users/${userId}`, {
+      signal: controller.signal,
+    })
       .then((response) => {
         if (!response.ok) {
           throw new Error('Gagal mengambil data pengguna');
@@ -31,16 +34,27 @@ function UserProfile({ userId }: UserProfileProps) {
         } else {
           setUser(data);
         }
+        setLoadedUserId(userId);
         setLoading(false);
       })
-      .catch((error) => {
+      .catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === 'AbortError') {
+          return;
+        }
         console.error('Error fetching user:', error);
         setUser(null);
+        setLoadedUserId(userId);
         setLoading(false);
       });
+
+    return () => {
+      controller.abort();
+    };
   }, [userId]);
 
-  if (loading) return <p>Memuat data pengguna...</p>;
+  const isStale = loadedUserId !== userId;
+
+  if (loading || isStale) return <p>Memuat data pengguna...</p>;
   if (!user) return <p>Pengguna tidak ditemukan.</p>;
 
   return (

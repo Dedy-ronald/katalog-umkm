@@ -10,11 +10,7 @@ interface ProductListProps {
 
 function ProductList({ products, onDelete, onSave }: ProductListProps) {
   if (products.length === 0) {
-    return (
-      <p className="empty-message">
-        Belum ada produk untuk ditampilkan
-      </p>
-    );
+    return <p className="empty-message">Belum ada data produk</p>;
   }
 
   return (

@@ -44,3 +44,11 @@ export async function deleteProduct(id: number): Promise<void> {
     url: `/products/${id}`,
   });
 }
+
+// Mengambil detail satu produk berdasarkan ID
+export async function getProduct(id: number): Promise<Product> {
+  return await request<Product>({
+    method: "GET",
+    url: `/products/${id}`,
+  });
+}

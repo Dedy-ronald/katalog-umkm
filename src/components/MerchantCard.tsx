@@ -1,11 +1,16 @@
+import { useState } from 'react';
+import type { UpdateMerchantInput } from '../api/merchants';
 import type { Merchant, MerchantTier } from '../types/merchant';
 import { formatMinOrder } from '../utils/merchantFormat';
+import { MerchantEditForm } from './MerchantEditForm';
 import { StatusBadge } from './StatusBadge';
 
 interface MerchantCardProps {
   merchant: Merchant;
   isFavorite: boolean;
   onToggleFavorite: (id: number) => void;
+  onDelete?: (id: number) => Promise<void> | void;
+  onSave?: (id: number, input: UpdateMerchantInput) => Promise<void> | void;
 }
 
 const tierConfig: Record<
@@ -21,8 +26,44 @@ export function MerchantCard({
   merchant,
   isFavorite,
   onToggleFavorite,
+  onDelete,
+  onSave,
 }: MerchantCardProps) {
+  const [isEditing, setIsEditing] = useState<boolean>(false);
+  const [isDeleting, setIsDeleting] = useState<boolean>(false);
   const currentTier = tierConfig[merchant.tier];
+
+  async function handleDeleteClick() {
+    const isConfirmed = window.confirm(
+      `Apakah Anda yakin ingin menghapus "${merchant.name}"?`
+    );
+    if (!onDelete) return;
+
+    setIsDeleting(true);
+    try {
+      await onDelete(merchant.id);
+    } finally {
+      setIsDeleting(false);
+    }
+  }
+
+ if (isEditing) {
+    return (
+      <article className="merchant-card ...">
+        <h3 className="merchant-name">{merchant.name}</h3>
+        <MerchantEditForm
+          merchant={merchant}
+          onCancel={() => setIsEditing(false)}
+          onSave={async (input) => {
+            if (onSave) {
+              await onSave(merchant.id, input);
+            }
+            setIsEditing(false);
+          }}
+        />
+      </article>
+    );
+  }
 
   return (
     <article
@@ -59,6 +100,23 @@ export function MerchantCard({
       {merchant.promo_text && (
         <div className="promo-box">🎉 {merchant.promo_text}</div>
       )}
+
+      <div className="merchant-actions">
+        <button
+          type="button"
+          onClick={() => setIsEditing(true)}
+          disabled={isDeleting}
+        >
+          Edit
+        </button>
+        <button
+          type="button"
+          onClick={handleDeleteClick}
+          disabled={isDeleting}
+        >
+          {isDeleting ? 'Menghapus...' : 'Hapus'}
+        </button>
+      </div>
     </article>
   );
 }
