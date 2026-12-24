@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import { useState, type SyntheticEvent } from 'react';
 
 function RegistrationForm() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
 
-  const handleSubmit = (event) => {
+  const handleSubmit = (event:  SyntheticEvent) => {
     event.preventDefault(); // Mencegah refresh halaman
     console.log('Username:', username);
     console.log('Password:', password);

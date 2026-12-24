@@ -1,9 +1,16 @@
+import { useState } from 'react';
+import type { UpdateMerchantInput } from '../api/merchants';
 import type { Merchant, MerchantTier } from '../types/merchant';
 import { formatMinOrder } from '../utils/merchantFormat';
+import { MerchantEditForm } from './MerchantEditForm';
 import { StatusBadge } from './StatusBadge';
 
 interface MerchantCardProps {
   merchant: Merchant;
+  isFavorite: boolean;
+  onToggleFavorite: (id: number) => void;
+  onDelete?: (id: number) => Promise<void> | void;
+  onSave?: (id: number, input: UpdateMerchantInput) => Promise<void> | void;
 }
 
 const tierConfig: Record<
@@ -15,12 +22,54 @@ const tierConfig: Record<
   reguler: { label: 'Reguler', variant: 'neutral' },
 };
 
-export function MerchantCard({ merchant }: MerchantCardProps) {
+export function MerchantCard({
+  merchant,
+  isFavorite,
+  onToggleFavorite,
+  onDelete,
+  onSave,
+}: MerchantCardProps) {
+  const [isEditing, setIsEditing] = useState<boolean>(false);
+  const [isDeleting, setIsDeleting] = useState<boolean>(false);
   const currentTier = tierConfig[merchant.tier];
+
+  async function handleDeleteClick() {
+    const isConfirmed = window.confirm(
+      `Apakah Anda yakin ingin menghapus "${merchant.name}"?`
+    );
+    if (!onDelete) return;
+
+    setIsDeleting(true);
+    try {
+      await onDelete(merchant.id);
+    } finally {
+      setIsDeleting(false);
+    }
+  }
+
+ if (isEditing) {
+    return (
+      <article className="merchant-card ...">
+        <h3 className="merchant-name">{merchant.name}</h3>
+        <MerchantEditForm
+          merchant={merchant}
+          onCancel={() => setIsEditing(false)}
+          onSave={async (input) => {
+            if (onSave) {
+              await onSave(merchant.id, input);
+            }
+            setIsEditing(false);
+          }}
+        />
+      </article>
+    );
+  }
 
   return (
     <article
-      className={`merchant-card ${!merchant.is_open ? 'merchant-closed' : ''}`}
+      className={`merchant-card ${!merchant.is_open ? 'merchant-closed' : ''} ${
+        isFavorite ? 'merchant-favorite' : ''
+      }`.trim()}
     >
       <div className="merchant-card-header">
         <StatusBadge
@@ -28,6 +77,14 @@ export function MerchantCard({ merchant }: MerchantCardProps) {
           variant={merchant.is_open ? 'success' : 'danger'}
         />
         <StatusBadge label={currentTier.label} variant={currentTier.variant} />
+        <button
+          type="button"
+          className={`favorite-btn ${isFavorite ? 'is-favorite' : ''}`}
+          onClick={() => onToggleFavorite(merchant.id)}
+          aria-label={isFavorite ? 'Hapus dari favorit' : 'Tambah ke favorit'}
+        >
+          {isFavorite ? '♥' : '♡'}
+        </button>
       </div>
 
       <h3 className="merchant-name">{merchant.name}</h3>
@@ -41,10 +98,25 @@ export function MerchantCard({ merchant }: MerchantCardProps) {
       </div>
 
       {merchant.promo_text && (
-        <div className="promo-box">
-          🎉 {merchant.promo_text}
-        </div>
+        <div className="promo-box">🎉 {merchant.promo_text}</div>
       )}
+
+      <div className="merchant-actions">
+        <button
+          type="button"
+          onClick={() => setIsEditing(true)}
+          disabled={isDeleting}
+        >
+          Edit
+        </button>
+        <button
+          type="button"
+          onClick={handleDeleteClick}
+          disabled={isDeleting}
+        >
+          {isDeleting ? 'Menghapus...' : 'Hapus'}
+        </button>
+      </div>
     </article>
   );
 }

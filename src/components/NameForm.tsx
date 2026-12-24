@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState, type SyntheticEvent } from 'react';
 
 function NameForm() {
   const [name, setName] = useState('');
@@ -7,7 +7,7 @@ function NameForm() {
     setName(event.target.value); // Memperbarui state setiap kali input berubah
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = (event: SyntheticEvent) => {
     event.preventDefault(); // Mencegah refresh halaman
     alert('Nama yang disubmit: ' + name);
     setName(''); // Mengosongkan input setelah submit
