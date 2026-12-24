@@ -1,3 +1,4 @@
+// src/pages/ProductsPage.tsx
 import { useEffect, useState } from 'react';
 import {
   createMerchant,
@@ -10,10 +11,8 @@ import type { CreateMerchantInput, Merchant } from '../types/merchant';
 import { MerchantCreateForm } from '../components/MerchantCreateForm';
 import { MerchantList } from '../components/MerchantList';
 
-type StatusFilter = 'semua' | 'buka' | 'tutup';
-
-export function MerchantsPage() {
-  const [merchants, setMerchants] = useState<Merchant[]>([]);
+function ProductsPage() {
+  const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -28,20 +27,17 @@ export function MerchantsPage() {
   useEffect(() => {
     let ignore = false;
 
-    async function loadMerchants() {
-      setIsLoading(true);
-      setErrorMessage(null);
-
+    async function loadData() {
       try {
-        const data = await getMerchants();
+        const data = await getProduct();
         if (!ignore) {
-          setMerchants(data);
+          setProducts(data);
         }
-      } catch (err) {
+      } catch (error) {
         if (!ignore) {
-          const message =
-            err instanceof Error ? err.message : 'Gagal memuat data mitra.';
-          setErrorMessage(message);
+          setErrorMessage(
+            error instanceof Error ? error.message : 'Terjadi kendala jaringan'
+          );
         }
       } finally {
         if (!ignore) {
@@ -50,7 +46,7 @@ export function MerchantsPage() {
       }
     }
 
-    loadMerchants();
+    loadData();
 
     return () => {
       ignore = true;
@@ -113,11 +109,15 @@ export function MerchantsPage() {
   }, [filteredMerchants.length]);
 
   if (isLoading) {
-    return <p>Sedang memuat data mitra...</p>;
+    return <p className="loading-state">Sedang memuat data katalog UMKM...</p>;
   }
 
-  if (errorMessage) {
-    return <p role="alert">{errorMessage}</p>;
+  if (errorMessage !== null) {
+    return (
+      <p role="alert" className="error-state">
+        Gagal memuat produk: {errorMessage}
+      </p>
+    );
   }
 
   return (
@@ -173,6 +173,8 @@ export function MerchantsPage() {
         onDelete={handleDeleteMerchant}
         onSave={handleSaveMerchant}
       />
-    </main>
+      <p>Menampilkan {products.length} produk dari server</p>
+      <ProductList products={products} />
+    </section>
   );
 }
